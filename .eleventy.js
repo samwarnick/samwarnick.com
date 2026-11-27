@@ -18,10 +18,22 @@ export default async function (eleventyConfig) {
 
   eleventyConfig.setServerPassthroughCopyBehavior("passthrough");
 
+  const siteZone = "America/New_York";
+
   eleventyConfig.addDateParsing(function (dateValue) {
-    if (dateValue) {
-      return DateTime.fromISO(dateValue).setZone("America/New_York");
+    if (!dateValue) {
+      return;
     }
+
+    // Interpret dates without an explicit offset as wall-clock time in the
+    // site's timezone, regardless of the machine/CI timezone. `setZone` only
+    // changes the zone of an instant, so it would shift naive dates by the
+    // build machine's offset (e.g. 13:16 becomes 13:16 UTC on CI).
+    if (dateValue instanceof Date) {
+      return DateTime.fromJSDate(dateValue, { zone: siteZone });
+    }
+
+    return DateTime.fromISO(dateValue, { zone: siteZone });
   });
 
   const options = {
@@ -103,7 +115,9 @@ export default async function (eleventyConfig) {
     return new Date(value);
   });
   eleventyConfig.addFilter("formattedDate", function (date) {
-    return DateTime.fromJSDate(date).toLocaleString(DateTime.DATE_MED);
+    return DateTime.fromJSDate(date, { zone: siteZone }).toLocaleString(
+      DateTime.DATE_MED,
+    );
   });
   eleventyConfig.addFilter("getAllTags", function (collection) {
     let tagSet = new Set();
@@ -119,7 +133,7 @@ export default async function (eleventyConfig) {
     return `https://github.com/samwarnick/samwarnick.com/blob/main${inputPath.substring(1)}`;
   });
   eleventyConfig.addFilter("dateToRfc822WithCorrectTz", function (date) {
-    return DateTime.fromJSDate(date).toRFC2822();
+    return DateTime.fromJSDate(date, { zone: siteZone }).toRFC2822();
   });
 
   eleventyConfig.addPassthroughCopy("src/assets/fonts");
@@ -145,13 +159,13 @@ export default async function (eleventyConfig) {
   });
   eleventyConfig.addCollection("postsByYear", function (collectionApi) {
     const posts = collectionApi.getFilteredByGlob("src/content/blog/**/*.md");
-    const years = posts.map((post) => post.date.getFullYear());
+    const yearOf = (post) =>
+      DateTime.fromJSDate(post.date, { zone: siteZone }).year;
+    const years = posts.map(yearOf);
     const uniqueYears = [...new Set(years)];
 
     const postByYear = uniqueYears.reduce((acc, year) => {
-      const filteredPosts = posts.filter(
-        (post) => post.date.getFullYear() === year,
-      );
+      const filteredPosts = posts.filter((post) => yearOf(post) === year);
 
       return [...acc, { year, posts: filteredPosts }];
     }, []);
