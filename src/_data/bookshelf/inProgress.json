@@ -1,11 +1,21 @@
 [
   {
-    "id": "64536E77-DD63-4062-B7EF-56A654187F16",
-    "isbn": "9781959001447",
-    "googleId": "iEqw0AEACAAJ",
-    "title": "Wintersteel",
+    "id": "4F9E33CE-AC82-406E-A020-5B2AB7084B2D",
+    "isbn": "9781734958188",
+    "googleId": "sR4tzwEACAAJ",
+    "title": "Dreadgod",
     "author": "Will Wight",
-    "startedReading": "2026-04-19",
+    "startedReading": "2026-08-27",
+    "finishedReading": "",
+    "didNotFinish": ""
+  },
+  {
+    "id": "80493FC0-1652-42D5-B63F-D133AE4EEACF",
+    "isbn": "9780316595483",
+    "googleId": "YJRLEQAAQBAJ",
+    "title": "Outlaw Planet",
+    "author": "M. R. Carey",
+    "startedReading": "2026-12-06",
     "finishedReading": "",
     "didNotFinish": ""
   }

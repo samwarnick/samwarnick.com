@@ -3,6 +3,76 @@
     "year": 2026,
     "books": [
       {
+        "id": "AE4D10AF-44D1-4257-A252-DDA0998F8601",
+        "isbn": "9781398534384",
+        "googleId": "XZoYEQAAQBAJ",
+        "title": "Apple in China",
+        "author": "Patrick McGee",
+        "startedReading": "2026-11-21",
+        "finishedReading": "2026-12-12",
+        "didNotFinish": ""
+      },
+      {
+        "id": "B1EF171C-53C5-41C2-B1F2-35D05580C506",
+        "isbn": "9781399641876",
+        "googleId": "XAfh0QEACAAJ",
+        "title": "Scion",
+        "author": "James Islington",
+        "startedReading": "2026-10-22",
+        "finishedReading": "2026-11-01",
+        "didNotFinish": ""
+      },
+      {
+        "id": "CCD30359-296B-40BD-B5ED-9AE68BC41634",
+        "isbn": "9781938570728",
+        "googleId": "tfTQEQAAQBAJ",
+        "title": "The Fires of December",
+        "author": "Brandon Sanderson",
+        "startedReading": "2026-10-07",
+        "finishedReading": "2026-10-21",
+        "didNotFinish": ""
+      },
+      {
+        "id": "40BE0387-13AC-4AF1-805D-BFDC1B3208CA",
+        "isbn": "9780593804216",
+        "googleId": "ybB1EQAAQBAJ",
+        "title": "Yesteryear: A GMA Book Club Pick",
+        "author": "Caro Claire Burke",
+        "startedReading": "2026-09-26",
+        "finishedReading": "2026-10-04",
+        "didNotFinish": ""
+      },
+      {
+        "id": "07C4E0A9-CA2E-48E4-9D4D-01193FC8E56F",
+        "isbn": "9781959001065",
+        "googleId": "wzW7zwEACAAJ",
+        "title": "Reaper",
+        "author": "Will Wight",
+        "startedReading": "2026-06-06",
+        "finishedReading": "2026-08-27",
+        "didNotFinish": ""
+      },
+      {
+        "id": "C55C9D04-92E6-498E-8532-8FF8178ABED5",
+        "isbn": "9781959001461",
+        "googleId": "w7Wv0AEACAAJ",
+        "title": "Bloodline",
+        "author": "Will Wight",
+        "startedReading": "2026-05-07",
+        "finishedReading": "2026-06-06",
+        "didNotFinish": ""
+      },
+      {
+        "id": "64536E77-DD63-4062-B7EF-56A654187F16",
+        "isbn": "9781959001447",
+        "googleId": "iEqw0AEACAAJ",
+        "title": "Wintersteel",
+        "author": "Will Wight",
+        "startedReading": "2026-04-19",
+        "finishedReading": "2026-05-07",
+        "didNotFinish": ""
+      },
+      {
         "id": "CBEBD2D3-7229-4ACC-BF73-09977F99F8C8",
         "isbn": "9781964721132",
         "googleId": "MkfU0AEACAAJ",
