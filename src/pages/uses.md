@@ -42,9 +42,6 @@ layout: layouts/page
 </div>
 <div class="colored-card">
 
-</div>
-<div class="colored-card">
-
 ## Favorite Food Things
 
 - [Lillie’s No. 40 Carolina Barbecue Sauce](https://lilliesq.com/products/carolina)
