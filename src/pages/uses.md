@@ -33,6 +33,7 @@ layout: layouts/page
 
 ## Software Stuff
 
+- [Input](https://input.djr.com) for my code editing. I use the proportional font, _gasp_. Makes reading code easier for me.
 - [Codelia](https://tosche.net/fonts/codelia) for my terminal and other places proportional fonts don't work well.
 - [Warm Burnout themes](https://warmburnout.com)
 - [Zed](https://zed.dev) is my editor. Supports most languages decently well and is fast.
