@@ -229,6 +229,16 @@ export default async function (eleventyConfig) {
     // explicit copy, and it must precede the cap scan below.
     cpSync("media", join("_site", "media"), { recursive: true });
     writeAssetsIgnore("_site");
+    // The worker sets the immutable header on everything it serves, but
+    // og-img is deliberately left to the asset layer (no variants to
+    // negotiate), and the asset layer sets no Cache-Control of its own.
+    // `_headers` restores what the Caddyfile gave every /media response;
+    // the platform ignores the file for worker-generated responses, so
+    // the two mechanisms never fight.
+    writeFileSync(
+      join("_site", "_headers"),
+      `/media/*\n  Cache-Control: public, max-age=2592000, immutable\n`,
+    );
   });
 
   eleventyConfig.watchIgnores.add("./cli/**");
