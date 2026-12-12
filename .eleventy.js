@@ -1,8 +1,15 @@
 import pluginRss from "@11ty/eleventy-plugin-rss";
 import lightningCSS from "@11tyrocks/eleventy-plugin-lightningcss";
 import { execSync } from "child_process";
-import { cpSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { join, sep } from "node:path";
 import { DateTime } from "luxon";
 
 import MarkdownIt from "markdown-it";
@@ -213,21 +220,49 @@ export default async function (eleventyConfig) {
   eleventyConfig.addCollection("ogImageData", function (collectionApi) {
     collectionData.ogImageData = collectionApi.getAll().map(({ data }) => ({
       title: data.title,
-      ogImage: data.ogImage,
+      // The generator embeds this as the image behind the title.
+      backgroundImage: data.ogImage,
       hash: data.hash,
     }));
     return [];
   });
 
   eleventyConfig.on("eleventy.after", async ({ directories }) => {
-    execSync(`npx pagefind --site _site`, { encoding: "utf-8" });
-    await generateOgImages(collectionData.ogImageData);
     // Published media rides the asset layer: the repo-root tree is the source
     // of truth and `_site/media` is built from it — the seed deploybot used to
     // do on the host, in build order instead of rsync order. Eleventy's
     // passthrough copy can't reach outside the input dir, so this is an
-    // explicit copy, and it must precede the cap scan below.
-    cpSync("media", join("_site", "media"), { recursive: true });
+    // explicit copy. It has to land before og-image generation (post media
+    // doubles as `ogImage` backgrounds) and before the cap scan below.
+    // `_unused` holds retired media kept only in the working copy, so it never
+    // ships.
+    // `_site/media` mirrors `media/` (minus `_unused`), so clear last build's
+    // copy first: renamed or retired media would otherwise be uploaded forever.
+    // Keep Eleventy's passthrough dirs (from `src/media`) and the generated og
+    // images, which live in the same tree but are not part of the media copy.
+    const passthroughMedia = new Set(
+      readdirSync("src/media", { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name),
+    );
+    const builtMedia = join("_site", "media");
+    mkdirSync(builtMedia, { recursive: true });
+    for (const entry of readdirSync(builtMedia)) {
+      if (
+        entry === ".DS_Store" ||
+        entry === "og-img" ||
+        passthroughMedia.has(entry)
+      ) {
+        continue;
+      }
+      rmSync(join(builtMedia, entry), { recursive: true, force: true });
+    }
+    cpSync("media", builtMedia, {
+      recursive: true,
+      filter: (src) => !src.split(sep).includes("_unused"),
+    });
+    execSync(`npx pagefind --site _site`, { encoding: "utf-8" });
+    await generateOgImages(collectionData.ogImageData);
     writeAssetsIgnore("_site");
     // The worker sets the immutable header on everything it serves, but
     // og-img is deliberately left to the asset layer (no variants to

@@ -11,11 +11,11 @@ While I still have [mixed](https://samwarnick.com/blog/to-be-native-or-not/) [fe
 
 I've been working on it for a couple weeks and thought I'd share a sneak peak. New designs are on the left and current designs are on the right.
 
-![The image shows two smartphone screens displaying the ScreenCred app interface. The left screen shows a grid of movie poster thumbnails, while the right screen displays a search bar and a list of movie suggestions. The app appears to be a platform for discovering and accessing various movies and TV shows.](https://samwarnick.com/media/2025-06-22-screencred-1.png)
+![The image shows two smartphone screens displaying the ScreenCred app interface. The left screen shows a grid of movie poster thumbnails, while the right screen displays a search bar and a list of movie suggestions. The app appears to be a platform for discovering and accessing various movies and TV shows.](/media/2025/06/2025-06-22-screen-cred-v2-sneak-peak1.png)
 
-![The image shows two smartphone screens displaying information about various movie credits and crew members. The left screen shows a list of directors and screenwriters, while the right screen displays information about sound designers and editors. The image does not contain any human faces, so I will not attempt to identify or name any individuals.](https://samwarnick.com/media/2025-06-22-screencred-2.png)
+![The image shows two smartphone screens displaying information about various movie credits and crew members. The left screen shows a list of directors and screenwriters, while the right screen displays information about sound designers and editors. The image does not contain any human faces, so I will not attempt to identify or name any individuals.](/media/2025/06/2025-06-22-screen-cred-v2-sneak-peak2.png)
 
-![The image shows two smartphone screens displaying a movie search interface. The left screen shows a grid of movie poster thumbnails under the "Search" section, while the right screen shows a list of recent and popular movie search results.](https://samwarnick.com/media/2025-06-22-screencred-3.png)
+![The image shows two smartphone screens displaying a movie search interface. The left screen shows a grid of movie poster thumbnails under the "Search" section, while the right screen shows a list of recent and popular movie search results.](/media/2025/06/2025-06-22-screen-cred-v2-sneak-peak3.png)
 
 With ScreenCred, I've always struggled to utilize all the space effectively. I think utilizing horizontal scroll sections similar to the Music app help a lot. I like encapsulating 2 movie posters in a square. I think it links them together much more strongly. I'm not 100% sure about dropping the titles—letting that simmer a bit.
 

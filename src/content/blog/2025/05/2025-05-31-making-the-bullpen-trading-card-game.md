@@ -8,7 +8,7 @@ published: true
 
 I made some trading cards for my friends in a Discord server we are all in together. Our server is called The Bullpen, so I named it the Bullpen Trading Card Game. Real original.
 
-{% tcg-card "https://samwarnick.com/media/bullpen-tcg/Back.png" "The back of a Bullpen Trading card with a gold art deco style border and the word Bullpen" %}
+{% tcg-card "/media/pages/bullpen-tcg1.png" "The back of a Bullpen Trading card with a gold art deco style border and the word Bullpen" %}
 
 ## The Origin
 
@@ -24,7 +24,7 @@ I use Affinity Designer these days for my design needs. I was able to find [some
 
 To showcase the art, I went with a more full-art look instead of a more traditional art-in-a-box design. The boxes float on top of the art with shadows.
 
-{% tcg-card "https://samwarnick.com/media/bullpen-tcg/Sam.png" "A custom trading card featuring a LEGO minifigure with glasses and dark hair wearing a jacket with a Pokéball logo. The card is titled 'Sam - @hugemanatee', and shows two abilities: 'Devil's Avocado' (place one message in another conversation, you're fun) and 'Burnout' (get 2 projects 80% done, lose next turn)." %}
+{% tcg-card "/media/pages/bullpen-tcg8.png" "A custom trading card featuring a LEGO minifigure with glasses and dark hair wearing a jacket with a Pokéball logo. The card is titled 'Sam - @hugemanatee', and shows two abilities: 'Devil's Avocado' (place one message in another conversation, you're fun) and 'Burnout' (get 2 projects 80% done, lose next turn)." %}
 
 All the art is based off of my friends' Discord profile pictures. I drew them all in Procreate on my iPad Mini. I'm not a very good artist, so it was nice having existing artwork to work with.
 
@@ -36,13 +36,13 @@ I found a few videos on making your own booster packs. It's honestly pretty stra
 
 My sheets are 12 x 16.5cm. This is roughly the same as Pokémon booster packs. I used the same design for the back of the cards for the front of the booster packs, but inverted. Maybe dumb, but I just printed these on a laser printer with white paper. It used up pretty much all my toner.
 
-![The booster pack layout for the Bullpen Trading Card game. It is black and white with "Bullpen trading card game" in the center surrounded by art deco style border.](https://samwarnick.com/media/Booster%20Packs.png)
+![The booster pack layout for the Bullpen Trading Card game. It is black and white with "Bullpen trading card game" in the center surrounded by art deco style border.](/media/2025/05/2025-05-31-making-the-bullpen-trading-card-game1.png)
 
 The last little detail is to crimp the ends of the pack. Most videos you find will use this [quilling crimper](https://www.amazon.com/Quilling-Crimper-Crimping-Handmade-Decoration/dp/B07V6YT89X/r). I bought it and tried it. If it's all you have access to, it's okay. But in my opinion, it makes the crimps too big. I wanted something more subtle and more similar to actual booster packs. So I made my own with Lego bricks and wood. Part [92947](https://www.bricklink.com/v2/catalog/catalogitem.page?P=92947#T=C) is perfect. The holes on a Technic brick are too far apart, so I drilled a couple of holes in a piece of wood to get the spacing right.
 
-![Two round lego bricks attached to a piece of wood. Configured as a tool to create a crimping texture on paper.](https://samwarnick.com/media/IMG_1172_2.jpeg)
+![Two round lego bricks attached to a piece of wood. Configured as a tool to create a crimping texture on paper.](/media/2025/05/2025-05-31-making-the-bullpen-trading-card-game1.jpeg)
 
-![Assembly of a homemade trading card booster pack. A man places 10 cards on a sheet of paper, folds it, glues it, and then crimps both ends with a roller.](https://samwarnick.com/media/bullpen-tcg/assembly.mp4)
+![Assembly of a homemade trading card booster pack. A man places 10 cards on a sheet of paper, folds it, glues it, and then crimps both ends with a roller.](/media/pages/bullpen-tcg1.mp4)
 
 ## Cost
 

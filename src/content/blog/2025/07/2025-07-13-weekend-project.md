@@ -96,4 +96,4 @@ I'm sure I will keep playing with this and tweaking it, but I'm excited to put i
 
 Here's a picture to test out that functionality.
 
-![Soft evening light illuminates billowing pink-tinged clouds above a serene marsh, framed by silhouetted trees in the foreground and a distant horizon under a tranquil blue sky.](https://samwarnick.com/media/IMG_1661.jpeg)
+![Soft evening light illuminates billowing pink-tinged clouds above a serene marsh, framed by silhouetted trees in the foreground and a distant horizon under a tranquil blue sky.](/media/2025/07/2025-07-13-weekend-project1.jpeg)

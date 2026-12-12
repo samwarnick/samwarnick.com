@@ -1,7 +1,6 @@
 ---
 title: Focuses by the Numbers
 date: "2020-03-24T10:00"
-thumbnail: 2020-03-23-focuses.jpg
 tags:
   - Projects
   - Focuses

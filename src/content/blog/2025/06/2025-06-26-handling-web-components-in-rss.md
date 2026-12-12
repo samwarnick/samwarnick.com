@@ -67,4 +67,4 @@ Just to test it out (fingers crossed):
 
 {% youtube "https://youtu.be/hrHpyE72DZU?t=1303" %}
 
-{% tcg-card "https://samwarnick.com/media/bullpen-tcg/Sam.png" "A custom trading card featuring a LEGO minifigure with glasses and dark hair wearing a jacket with a Pokéball logo. The card is titled 'Sam - @hugemanatee', and shows two abilities: 'Devil's Avocado' (place one message in another conversation, you're fun) and 'Burnout' (get 2 projects 80% done, lose next turn)." %}
+{% tcg-card "/media/pages/bullpen-tcg8.png" "A custom trading card featuring a LEGO minifigure with glasses and dark hair wearing a jacket with a Pokéball logo. The card is titled 'Sam - @hugemanatee', and shows two abilities: 'Devil's Avocado' (place one message in another conversation, you're fun) and 'Burnout' (get 2 projects 80% done, lose next turn)." %}

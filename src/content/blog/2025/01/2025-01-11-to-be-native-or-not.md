@@ -19,4 +19,4 @@ I have an idea for a new app, and I keep flip-flopping on if I should build it a
 
 But yeah, maybe I do agree that apps _should_ be web apps, but not everything is in place that they _could_ be, and I don't think it ever will be. I don't think we should tell people how to build their ideas. We can suggest, educate, and offer help, but in general, I think you should just pick the technology you are most familiar and comfortable with.
 
-![The image is a flowchart that guides the user through the decision-making process of building an app. It presents three options: build a web app, build a native app, or move on with your life.](https://samwarnick.com/media/app-decision-flow-chart.png)
+![The image is a flowchart that guides the user through the decision-making process of building an app. It presents three options: build a web app, build a native app, or move on with your life.](/media/2025/01/2025-01-11-to-be-native-or-not1.png)

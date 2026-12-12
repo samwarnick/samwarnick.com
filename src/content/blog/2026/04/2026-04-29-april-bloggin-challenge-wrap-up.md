@@ -51,17 +51,17 @@ Carter chose the prompt **"You have been given one month away from your obligati
 
 For starters, the domain is great[^1]. I love that after [CSS Naked Day](https://css-naked-day.org) this year, he just left it off. Carter also has an [awesome experiments page](https://carter.works/experiments/).
 
-![Personal website homepage for Carter, listing social media links (Mastodon, GitHub, LinkedIn), a bio describing their work as a developer and researcher, projects including a reader mode tool and RSS reader, and recent posts from mastodon.social dated April 27, 2026 discussing website design and global unrest.](/media/2026/04/2026-04-29-april-bloggin-challenge-wrap-up-2.png)
+![Personal website homepage for Carter, listing social media links (Mastodon, GitHub, LinkedIn), a bio describing their work as a developer and researcher, projects including a reader mode tool and RSS reader, and recent posts from mastodon.social dated April 27, 2026 discussing website design and global unrest.](/media/2026/04/2026-04-29-april-bloggin-challenge-wrap-up1.png)
 
 ### [catskull.net](https://catskull.net)
 
-![Catskull.net about page showing a pixelated black and white portrait photo alongside personal information tables including name (Dave DeGraw), location (Earth), and website statistics from 2013.](/media/2026/04/2026-04-29-april-bloggin-challenge-wrap-up-4.png)
+![Catskull.net about page showing a pixelated black and white portrait photo alongside personal information tables including name (Dave DeGraw), location (Earth), and website statistics from 2013.](/media/2026/04/2026-04-29-april-bloggin-challenge-wrap-up2.png)
 
 I absolutely love Dave's about page. Is his profile pic really live? Every time I know about him, it really might be. Dave also has so many random and cool pages. Check out [/clouds](https://catskull.net/clouds).
 
 ### [jaredezz.tech](https://jaredezz.tech)
 
-![Blog post titled "Fantastic Computers & Where to Find Them" dated April 21, 2026, featuring a Steve Jobs quote about computers and a table of contents section with an intro paragraph.](/media/2026/04/2026-04-29-april-bloggin-challenge-wrap-up5.png)
+![Blog post titled "Fantastic Computers & Where to Find Them" dated April 21, 2026, featuring a Steve Jobs quote about computers and a table of contents section with an intro paragraph.](/media/2026/04/2026-04-29-april-bloggin-challenge-wrap-up3.png)
 
 IBM Plex Mono 😍. I love the clean monospace aesthetic. And I'm a sucker for dotted underlines on links.
 

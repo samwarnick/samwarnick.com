@@ -16,11 +16,11 @@ Waking up early has gotten really hard. I'm just exhausted. Lately, instead of w
 
 I'm not perfect at keeping track, but here are some HabitKit charts:
 
-![The image shows a progress bar with the text "Wake Up" above it. The progress bar is made up of small orange squares, indicating a task or goal that is partially completed.](https://samwarnick.com/media/2025-03-20-habitkit_share_waking_up.png)
+![The image shows a progress bar with the text "Wake Up" above it. The progress bar is made up of small orange squares, indicating a task or goal that is partially completed.](/media/2025/03/2025-03-20-season-of-nutrition1.png)
 
-![The image shows a green background with a white rectangular box in the center. Inside the box, the word "Exercise" is displayed in large text, and below it is a grid of smaller green squares, representing a visual representation of exercise or physical activity.](https://samwarnick.com/media/2025-03-20-habitkit_share_exercise.png)
+![The image shows a green background with a white rectangular box in the center. Inside the box, the word "Exercise" is displayed in large text, and below it is a grid of smaller green squares, representing a visual representation of exercise or physical activity.](/media/2025/03/2025-03-20-season-of-nutrition2.png)
 
-![The image shows a blue background with a white rectangular box in the center. Inside the box, the text "Creative Time" is displayed, along with a grid of blue and white squares, suggesting a visual representation of time or a calendar.](https://samwarnick.com/media/2025-03-20-habitkit_share_creative_time.png)
+![The image shows a blue background with a white rectangular box in the center. Inside the box, the text "Creative Time" is displayed, along with a grid of blue and white squares, suggesting a visual representation of time or a calendar.](/media/2025/03/2025-03-20-season-of-nutrition3.png)
 
 All things considered, I think these look decent. I'm calling this a success. I feel so much better when I stick to it; it has basically become a habit. One thing I need to improve is having a clear idea of what I want to do when I wake up. If I don't have a plan, I often stay in bed and fall back asleep.
 

@@ -1,7 +1,6 @@
 ---
 title: Introducing Focuses
 date: "2020-03-23T10:00"
-thumbnail: 2020-03-23-focuses.jpg
 tags:
   - Projects
   - Focuses

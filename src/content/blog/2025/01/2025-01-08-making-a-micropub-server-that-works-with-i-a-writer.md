@@ -112,7 +112,7 @@ Again, since my server is only meant to work with iA Writer, I only ran pertinen
 
 On the blog, in the `head` we need to add `<link rel="micropub" href="https://micropub.example.com">`, where the `href` is the domain of your server. During development, I used an ngrok URL again.
 
-![Screenshot of iA Writer add account dialog on macOS](https://samwarnick.com/media/iA%20Writer%20Micropub.png)
+![Screenshot of iA Writer add account dialog on macOS](/media/2025/01/2025-01-08-making-a-micropub-server-that-works-with-i-a-writer1.png)
 
 In iA Writer, when you go to add a new Micropub account, select "Enter Token Manually", enter the domain, like [example.com](https://example.com) and the access token. And then iA Writer will use that `link` to know where the Micropub server is.
 

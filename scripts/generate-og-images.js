@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { Resvg } from "@resvg/resvg-js";
 import { extname, join } from "node:path";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 
 const SITE_BASE_PATH = join(process.cwd(), "_site");
 const FONTS_PATH = join(SITE_BASE_PATH, "assets/fonts");
@@ -178,5 +178,14 @@ export async function generateOgImages(manifest) {
       }
     }
   }
+
+  // Drop images whose page no longer exists (renamed titles, changed
+  // backgrounds) so they don't linger in the deploy's asset directory.
+  const expected = new Set(manifest.map((page) => `${page.hash}.png`));
+  for (const file of readdirSync(OUTPUT)) {
+    if (!file.endsWith(".png") || expected.has(file)) continue;
+    unlinkSync(join(OUTPUT, file));
+  }
+
   console.log("Done generating images!");
 }

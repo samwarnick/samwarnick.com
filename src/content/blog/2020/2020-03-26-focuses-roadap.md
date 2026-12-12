@@ -1,7 +1,6 @@
 ---
 title: Focuses Roadmap
 date: "2020-03-26T10:00"
-thumbnail: 2020-03-23-focuses.jpg
 tags:
   - Projects
   - Focuses
