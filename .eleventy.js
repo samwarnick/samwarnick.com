@@ -1,6 +1,8 @@
 import pluginRss from "@11ty/eleventy-plugin-rss";
 import lightningCSS from "@11tyrocks/eleventy-plugin-lightningcss";
 import { execSync } from "child_process";
+import { cpSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { DateTime } from "luxon";
 
 import MarkdownIt from "markdown-it";
@@ -11,6 +13,37 @@ import { html5Media } from "markdown-it-html5-media";
 import Shiki from "@shikijs/markdown-it";
 import { transformerNotationFocus } from "@shikijs/transformers";
 import { generateOgImages } from "./scripts/generate-og-images.js";
+
+// The Worker asset layer caps a single file at 25 MiB. Anything over stays in
+// the working copy but must not ride the upload — `.assetsignore` (gitignore
+// semantics, honored by both alchemy and wrangler) excludes it, so a stray
+// large file degrades to "not uploaded" instead of failing the deploy.
+const ASSET_SIZE_CAP = 25 * 1024 * 1024;
+function writeAssetsIgnore(siteDir) {
+  const overCap = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === ".assetsignore") continue;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (statSync(full).size > ASSET_SIZE_CAP) {
+        overCap.push(full.slice(siteDir.length + 1));
+      }
+    }
+  };
+  walk(siteDir);
+
+  for (const file of overCap) {
+    console.warn(
+      `over the 25 MiB asset cap, excluded from upload: /${file}`,
+    );
+  }
+  writeFileSync(
+    join(siteDir, ".assetsignore"),
+    `${[".DS_Store", ...overCap.map((file) => `/${file}`)].join("\n")}\n`,
+  );
+}
 
 /** @param {import('@11ty/eleventy/src/UserConfig').default} eleventyConfig */
 export default async function (eleventyConfig) {
@@ -140,7 +173,6 @@ export default async function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/assets/favicon");
   eleventyConfig.addPassthroughCopy("src/assets/js");
   eleventyConfig.addPassthroughCopy("src/assets/img");
-  eleventyConfig.addPassthroughCopy("Caddyfile");
   eleventyConfig.addPassthroughCopy("src/media/og-img-bg");
   eleventyConfig.addPassthroughCopy("src/media/backgrounds");
 
@@ -190,6 +222,13 @@ export default async function (eleventyConfig) {
   eleventyConfig.on("eleventy.after", async ({ directories }) => {
     execSync(`npx pagefind --site _site`, { encoding: "utf-8" });
     await generateOgImages(collectionData.ogImageData);
+    // Published media rides the asset layer: the repo-root tree is the source
+    // of truth and `_site/media` is built from it — the seed deploybot used to
+    // do on the host, in build order instead of rsync order. Eleventy's
+    // passthrough copy can't reach outside the input dir, so this is an
+    // explicit copy, and it must precede the cap scan below.
+    cpSync("media", join("_site", "media"), { recursive: true });
+    writeAssetsIgnore("_site");
   });
 
   eleventyConfig.watchIgnores.add("./cli/**");

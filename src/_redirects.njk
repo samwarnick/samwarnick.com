@@ -1,8 +1,10 @@
 ---
-permalink: false
+permalink: _redirects
 layout: false
 eleventyExcludeFromCollections: true
 ---
+/feed.rss /rss.xml 301
+/styleguide /site/#styleguide 301{{ '\n' }}
 {%- for post in collections.posts -%}
 	{%- if post.data.oldUrl -%}
 	{%- set absolutePostUrl = post.url | absoluteUrl(metadata.url) -%}
