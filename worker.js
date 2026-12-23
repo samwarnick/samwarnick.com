@@ -5,19 +5,111 @@
 //   "function" it used to be, inlined where it was always defined.
 // - /media/*: Accept-header negotiation, ported from the Caddyfile — avif to
 //   browsers that take it, webp next, the original otherwise, immutable
-//   caching on all three. og-img never has variants and is kept off this
-//   handler by run_worker_first, so it serves straight from assets.
+//   caching on all three. Files come from the R2 bucket, or from the site's
+//   own copy when they aren't there. og-img never has variants and is kept off
+//   this handler by run_worker_first, so it serves straight from assets.
 
 const MEDIA_CACHE = "public, max-age=2592000, immutable";
 
+const VARIANTS = [
+  ["image/avif", ".avif"],
+  ["image/webp", ".webp"],
+];
+
 const withMediaCache = (response) => {
+  // A file that isn't there yet must not stay missing for a month.
+  if (!response.ok && response.status !== 304) return response;
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", MEDIA_CACHE);
+  headers.append("Vary", "Accept");
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
     headers,
   });
+};
+
+/** One part of a file, as R2 takes it. Browsers get the whole file for anything else. */
+const rangeOf = (request) => {
+  const [, from, to] = request.headers.get("Range")?.match(/^bytes=(\d*)-(\d*)$/) ?? [];
+  if (request.method !== "GET" || (!from && !to)) return undefined;
+  if (!from) return { suffix: Number(to) };
+  if (!to) return { offset: Number(from) };
+  return to - from < 0 ? undefined : { offset: Number(from), length: to - from + 1 };
+};
+
+const pastTheEnd = (file) =>
+  new Response(null, { status: 416, headers: { "Content-Range": `bytes */${file.size}` } });
+
+/** The first of `keys` that is in the bucket, or null. */
+const fromBucket = async (request, bucket, keys) => {
+  const { headers: asked, method } = request;
+  const range = rangeOf(request);
+  // All at once, so a file that isn't here costs one round trip, not one per variant.
+  const found = await Promise.all(
+    keys.map((key) =>
+      method === "HEAD"
+        ? bucket.head(key)
+        : bucket.get(key, { onlyIf: asked, range }),
+    ),
+  );
+  const file = found.find(Boolean);
+  if (!file) return null;
+  for (const other of found) if (other !== file) other?.body?.cancel();
+
+  const headers = new Headers({
+    "Accept-Ranges": "bytes",
+    ETag: file.httpEtag,
+    // Text files stay text, whatever is in them.
+    "X-Content-Type-Options": "nosniff",
+  });
+  file.writeHttpMetadata(headers);
+  if (method === "HEAD") {
+    headers.set("Content-Length", file.size);
+    return new Response(null, { headers });
+  }
+  // R2 leaves the body out when the browser's copy is still good.
+  if (!file.body) return new Response(null, { status: 304, headers });
+  if (!range) return new Response(file.body, { headers });
+  const start = range.offset ?? Math.max(0, file.size - range.suffix);
+  const end = Math.min(file.size, start + (range.length ?? Infinity)) - 1;
+  if (start > end) {
+    file.body.cancel();
+    return pastTheEnd(file);
+  }
+  headers.set("Content-Range", `bytes ${start}-${end}/${file.size}`);
+  return new Response(file.body, { status: 206, headers });
+};
+
+const serveMedia = async (request, env) => {
+  const { origin, pathname } = new URL(request.url);
+  const accept = request.headers.get("Accept") ?? "";
+  const variants = VARIANTS.filter(([type]) => accept.includes(type)).map(([, ext]) => ext);
+
+  let problem;
+  if (request.method === "GET" || request.method === "HEAD") {
+    const key = pathname.slice("/media/".length);
+    try {
+      const file = await fromBucket(request, env.MEDIA, [...variants.map((ext) => key + ext), key]);
+      if (file) return file;
+    } catch (error) {
+      // R2 can also throw when asked for a part that is past the end.
+      const file = rangeOf(request) && (await env.MEDIA.head(key).catch(() => null));
+      if (file) return pastTheEnd(file);
+      // Older media doesn't need the bucket.
+      console.error(`${pathname}: ${error}`);
+      problem = error;
+    }
+  }
+
+  for (const ext of variants) {
+    const variant = await env.ASSETS.fetch(new Request(`${origin}${pathname}${ext}`));
+    if (variant.ok) return variant;
+  }
+  const original = await env.ASSETS.fetch(request);
+  return problem && !original.ok
+    ? new Response("Media unavailable", { status: 502 })
+    : original;
 };
 
 export default {
@@ -46,23 +138,7 @@ export default {
     }
 
     if (url.pathname.startsWith("/media/")) {
-      const accept = request.headers.get("Accept") ?? "";
-      const variants = [
-        ["image/avif", ".avif"],
-        ["image/webp", ".webp"],
-      ];
-
-      for (const [type, ext] of variants) {
-        if (!accept.includes(type)) continue;
-        const variant = await env.ASSETS.fetch(
-          new Request(`${url.origin}${url.pathname}${ext}`),
-        );
-        if (variant.ok) {
-          return withMediaCache(variant);
-        }
-      }
-
-      return withMediaCache(await env.ASSETS.fetch(request));
+      return withMediaCache(await serveMedia(request, env));
     }
 
     return env.ASSETS.fetch(request);
