@@ -30,7 +30,7 @@ before(async () => {
         if (request.headers.has("Down")) return worker.fetch(request, { ...env, MEDIA: { get: down, head: down } });
         if (request.method !== "PUT") return worker.fetch(request, env);
         const contentType = request.headers.get("Content-Type");
-        await env.MEDIA.put(new URL(request.url).pathname.slice(7), await request.arrayBuffer(), { httpMetadata: { contentType } });
+        await env.MEDIA.put(new URL(request.url).pathname.slice(1), await request.arrayBuffer(), { httpMetadata: { contentType } });
         return new Response();
       },
     };`,
@@ -50,11 +50,12 @@ before(async () => {
     dev: { persist: false, server: { port: 0 }, inspector: false, logLevel: "error" },
   });
   const put = (path, body, type) =>
-    server.fetch(`http://site.test/media/${path}`, { method: "PUT", body, headers: { "Content-Type": type } });
-  await put("2026/12/new.jpeg", "new jpeg", "image/jpeg");
-  await put("2026/12/new.jpeg.avif", "new avif", "image/avif");
-  await put("og-img/00f10744.jpeg", "own picture", "image/jpeg");
-  await put("2026/12/new.mp4", "0123456789", "video/mp4");
+    server.fetch(`http://site.test/${path}`, { method: "PUT", body, headers: { "Content-Type": type } });
+  await put("shares/abc/page.html", "a share", "text/html");
+  await put("media/2026/12/new.jpeg", "new jpeg", "image/jpeg");
+  await put("media/2026/12/new.jpeg.avif", "new avif", "image/avif");
+  await put("media/og-img/00f10744.jpeg", "own picture", "image/jpeg");
+  await put("media/2026/12/new.mp4", "0123456789", "video/mp4");
 });
 after(async () => {
   await server?.dispose();
@@ -62,6 +63,11 @@ after(async () => {
 });
 
 const BROWSER = { Accept: "image/avif,image/webp,*/*" };
+
+test("shares in the same bucket are not part of the site", async () => {
+  for (const path of ["/shares/abc/page.html", "/media/shares/abc/page.html", "/media/..%2Fshares/abc/page.html"])
+    assert.equal((await get(path)).status, 404, path);
+});
 
 test("new media comes from the bucket, in the best format", async () => {
   const small = await get("/media/2026/12/new.jpeg", BROWSER);

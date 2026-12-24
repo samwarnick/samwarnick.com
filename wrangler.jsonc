@@ -13,6 +13,6 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/media/*", "/random"],
   },
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "samwarnick-media" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "samwarnick-cdn" }],
   "observability": { "enabled": true },
 }

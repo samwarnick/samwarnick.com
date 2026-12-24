@@ -89,7 +89,8 @@ const serveMedia = async (request, env) => {
 
   let problem;
   if (request.method === "GET" || request.method === "HEAD") {
-    const key = pathname.slice("/media/".length);
+    // Nothing else in the bucket belongs to the site.
+    const key = pathname.slice(1);
     try {
       const file = await fromBucket(request, env.MEDIA, [...variants.map((ext) => key + ext), key]);
       if (file) return file;
