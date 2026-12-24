@@ -1,8 +1,9 @@
 // The picture that goes with a link to a page. Perfect CMS makes a post's when it publishes it:
 //
-//   node scripts/social-image.js <folder> <title> [background]
+//   node scripts/social-image.js <folder> <title> [background] [no-title]
 //
-// writes <folder>/<name>.png and prints the name. The background is a path under /media.
+// writes <folder>/<name>.png and prints the name. The background is a path under /media. In a post
+// it's `ogImage`, and `ogImageTitle: false` leaves the title off it.
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
@@ -17,9 +18,14 @@ const DEFAULT_BACKGROUNDS = 14;
 const VERSION = 2;
 
 /** The same title and background always have the same name, and look the same. */
-export const socialImageName = (title, background) =>
+export const socialImageName = (title, background, showsTitle = true) =>
   createHash("sha256")
-    .update(`${VERSION}-${title}-${background}`)
+    .update(
+      // The stock backgrounds are nothing without a title.
+      showsTitle || !background
+        ? `${VERSION}-${title}-${background}`
+        : `${VERSION}-only-${background}`,
+    )
     .digest("hex")
     .slice(0, 8);
 
@@ -60,6 +66,12 @@ function escapeXml(text) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 }
+
+/** Only the picture, for one that says enough by itself. */
+const plainSvg = (dataUrl) => `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#faf4ed" />
+  <image href="${dataUrl}" width="1200" height="630" preserveAspectRatio="xMidYMid slice" />
+</svg>`;
 
 function generateSvg(title, dataUrl) {
   let fontSize = 90;
@@ -146,7 +158,7 @@ async function readMedia(path) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-export async function socialImage(title, background) {
+export async function socialImage(title, background, showsTitle = true) {
   const number =
     (Number.parseInt(socialImageName(title, background), 16) %
       DEFAULT_BACKGROUNDS) +
@@ -157,8 +169,9 @@ export async function socialImage(title, background) {
   const data = (await readMedia(path)).toString("base64");
   // Here, because the site's build only needs the name.
   const { Resvg } = await import("@resvg/resvg-js");
+  const dataUrl = `data:image/${type};base64,${data}`;
   const picture = new Resvg(
-    generateSvg(title, `data:image/${type};base64,${data}`),
+    showsTitle || !background ? generateSvg(title, dataUrl) : plainSvg(dataUrl),
     {
       font: { fontFiles: [FONT], loadSystemFonts: false },
     },
@@ -167,11 +180,12 @@ export async function socialImage(title, background) {
 }
 
 if (import.meta.main) {
-  const [folder, title, background] = process.argv.slice(2);
-  const name = socialImageName(title, background);
+  const [folder, title, background, noTitle] = process.argv.slice(2);
+  const showsTitle = noTitle !== "no-title";
+  const name = socialImageName(title, background, showsTitle);
   await writeFile(
     join(folder, `${name}.png`),
-    await socialImage(title, background),
+    await socialImage(title, background, showsTitle),
   );
   console.log(name);
 }

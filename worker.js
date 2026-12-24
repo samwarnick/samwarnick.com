@@ -139,6 +139,10 @@ export default {
       });
     }
 
+    // They were PNG files once, and pages that link here can still have those addresses.
+    const old = /^(\/media\/og-img\/[^/]+)\.png$/.exec(url.pathname);
+    if (old) return Response.redirect(`${url.origin}${old[1]}.jpeg`, 301);
+
     if (url.pathname.startsWith("/media/")) {
       const response = await serveMedia(request, env);
       if (!response.ok && url.pathname.startsWith("/media/og-img/")) {

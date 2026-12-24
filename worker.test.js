@@ -145,6 +145,12 @@ test("a page without its own picture gets the default, but not for long", async 
   }
 });
 
+test("the old PNG address of a page's picture leads to the JPEG", async () => {
+  const response = await server.fetch("http://site.test/media/og-img/00f10744.png", { redirect: "manual" });
+  assert.equal(response.status, 301);
+  assert.equal(new URL(response.headers.get("Location")).pathname, "/media/og-img/00f10744.jpeg");
+});
+
 test("a missing file isn't remembered as missing", async () => {
   const missing = await get("/media/2026/12/none.jpeg", BROWSER);
   assert.equal(missing.status, 404);
