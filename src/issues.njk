@@ -1,0 +1,4 @@
+---json
+{ "permalink": "/issues.json", "eleventyExcludeFromCollections": true, "layout": false }
+---
+[{% for issue in githubIssues %}{{ { title: issue.title, html_url: issue.html_url } | dump | safe }}{% if not loop.last %},{% endif %}{% endfor %}]

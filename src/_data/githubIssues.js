@@ -1,5 +1,6 @@
 import { Octokit } from "@octokit/core";
 import { AssetCache } from "@11ty/eleventy-fetch";
+import metadata from "./metadata.json" with { type: "json" };
 
 export default async function () {
   let asset = new AssetCache("github_issues");
@@ -8,17 +9,34 @@ export default async function () {
     return asset.getCachedValue();
   }
 
-  const octokit = new Octokit({
-    auth: process.env.GITHUB_TOKEN,
-  });
-
-  const { data } = await octokit.request("GET /repos/{owner}/{repo}/issues", {
-    owner: "samwarnick",
-    repo: "samwarnick.com",
-    headers: {
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-  });
+  let data;
+  try {
+    const octokit = new Octokit({
+      auth: process.env.GITHUB_TOKEN,
+    });
+    ({ data } = await octokit.request("GET /repos/{owner}/{repo}/issues", {
+      owner: "samwarnick",
+      repo: "samwarnick.com",
+      headers: {
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+    }));
+  } catch (error) {
+    // GitHub limits how often a computer can ask, and Cloudflare's are shared. The list from the
+    // last build will do, and isn't worth stopping this one.
+    console.warn(`GitHub's issues: ${error.message}`);
+    return lastBuilt();
+  }
   await asset.save(data, "json");
   return data;
+}
+
+/** `issues.njk` puts it on the site. */
+async function lastBuilt() {
+  try {
+    const response = await fetch(`${metadata.url}/issues.json`, { signal: AbortSignal.timeout(5000) });
+    return response.ok ? await response.json() : [];
+  } catch {
+    return [];
+  }
 }
