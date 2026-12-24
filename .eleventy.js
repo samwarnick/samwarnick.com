@@ -20,7 +20,6 @@ import MarkdownItAttrs from "markdown-it-attrs";
 import { html5Media } from "markdown-it-html5-media";
 import Shiki from "@shikijs/markdown-it";
 import { transformerNotationFocus } from "@shikijs/transformers";
-import { generateOgImages } from "./scripts/generate-og-images.js";
 
 // The Worker asset layer caps a single file at 25 MiB. Anything over stays in
 // the working copy but must not ride the upload — `.assetsignore` (gitignore
@@ -55,8 +54,6 @@ function writeAssetsIgnore(siteDir) {
 
 /** @param {import('@11ty/eleventy/src/UserConfig').default} eleventyConfig */
 export default async function (eleventyConfig) {
-  const collectionData = {};
-
   eleventyConfig.setServerPassthroughCopyBehavior("passthrough");
 
   const siteZone = "America/New_York";
@@ -181,7 +178,6 @@ export default async function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/assets/favicon");
   eleventyConfig.addPassthroughCopy("src/assets/js");
   eleventyConfig.addPassthroughCopy("src/assets/img");
-  eleventyConfig.addPassthroughCopy("src/media/og-img-bg");
   eleventyConfig.addPassthroughCopy("src/media/backgrounds");
 
   if (process.env.ELEVENTY_RUN_MODE !== "build") {
@@ -193,7 +189,11 @@ export default async function (eleventyConfig) {
     });
     // Published media is in R2, where the site's Worker finds it. There is no Worker here, so
     // what isn't on this computer comes from the site.
-    const mediaFolders = ["media", "src/media", "src/content/blog/_drafts/media"];
+    const mediaFolders = [
+      "media",
+      "src/media",
+      "src/content/blog/_drafts/media",
+    ];
     eleventyConfig.addTransform("media", function (content) {
       if (!String(this.page.outputPath).endsWith(".html")) return content;
       return content.replace(
@@ -233,63 +233,24 @@ export default async function (eleventyConfig) {
     return posts.filter((post) => post.data.tags.includes("Devlog"));
   });
 
-  eleventyConfig.addCollection("ogImageData", function (collectionApi) {
-    collectionData.ogImageData = collectionApi.getAll().map(({ data }) => ({
-      title: data.title,
-      // The generator embeds this as the image behind the title.
-      backgroundImage: data.ogImage,
-      hash: data.hash,
-    }));
-    return [];
-  });
-
-  eleventyConfig.on("eleventy.after", async ({ directories }) => {
-    // Published media rides the asset layer: the repo-root tree is the source
-    // of truth and `_site/media` is built from it — the seed deploybot used to
-    // do on the host, in build order instead of rsync order. Eleventy's
-    // passthrough copy can't reach outside the input dir, so this is an
-    // explicit copy. It has to land before og-image generation (post media
-    // doubles as `ogImage` backgrounds) and before the cap scan below.
-    // `_unused` holds retired media kept only in the working copy, so it never
-    // ships.
-    // `_site/media` mirrors `media/` (minus `_unused`), so clear last build's
-    // copy first: renamed or retired media would otherwise be uploaded forever.
-    // Keep Eleventy's passthrough dirs (from `src/media`) and the generated og
-    // images, which live in the same tree but are not part of the media copy.
-    const passthroughMedia = new Set(
-      readdirSync("src/media", { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => entry.name),
-    );
+  eleventyConfig.on("eleventy.after", () => {
+    // Media from before it lived in R2, where this computer has it. Last build's copy goes first,
+    // or renamed files would be uploaded forever.
     const builtMedia = join("_site", "media");
     mkdirSync(builtMedia, { recursive: true });
     for (const entry of readdirSync(builtMedia)) {
-      if (
-        entry === ".DS_Store" ||
-        entry === "og-img" ||
-        passthroughMedia.has(entry)
-      ) {
-        continue;
-      }
-      rmSync(join(builtMedia, entry), { recursive: true, force: true });
+      if (entry !== "backgrounds")
+        rmSync(join(builtMedia, entry), { recursive: true, force: true });
     }
-    cpSync("media", builtMedia, {
-      recursive: true,
-      filter: (src) => !src.split(sep).includes("_unused"),
-    });
+    if (existsSync("media")) {
+      cpSync("media", builtMedia, {
+        recursive: true,
+        // Retired media, kept only in the working copy.
+        filter: (src) => !src.split(sep).includes("_unused"),
+      });
+    }
     execSync(`npx pagefind --site _site`, { encoding: "utf-8" });
-    await generateOgImages(collectionData.ogImageData);
     writeAssetsIgnore("_site");
-    // The worker sets the immutable header on everything it serves, but
-    // og-img is deliberately left to the asset layer (no variants to
-    // negotiate), and the asset layer sets no Cache-Control of its own.
-    // `_headers` restores what the Caddyfile gave every /media response;
-    // the platform ignores the file for worker-generated responses, so
-    // the two mechanisms never fight.
-    writeFileSync(
-      join("_site", "_headers"),
-      `/media/*\n  Cache-Control: public, max-age=2592000, immutable\n`,
-    );
   });
 
   eleventyConfig.watchIgnores.add("./cli/**");

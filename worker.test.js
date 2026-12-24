@@ -18,6 +18,8 @@ before(async () => {
   await mkdir(site, { recursive: true });
   await writeFile(join(site, "old.png"), "old png");
   await writeFile(join(site, "old.png.webp"), "old webp");
+  await mkdir(join(folder, "site/assets/img"), { recursive: true });
+  await writeFile(join(folder, "site/assets/img/social.jpeg"), "default picture");
   // Only the test can fill the bucket, or pretend that it's down.
   await writeFile(
     join(folder, "entry.js"),
@@ -51,6 +53,7 @@ before(async () => {
     server.fetch(`http://site.test/media/${path}`, { method: "PUT", body, headers: { "Content-Type": type } });
   await put("2026/12/new.jpeg", "new jpeg", "image/jpeg");
   await put("2026/12/new.jpeg.avif", "new avif", "image/avif");
+  await put("og-img/00f10744.jpeg", "own picture", "image/jpeg");
   await put("2026/12/new.mp4", "0123456789", "video/mp4");
 });
 after(async () => {
@@ -121,6 +124,19 @@ test("HEAD answers without the file", async () => {
   assert.equal(head.status, 200);
   assert.equal(head.headers.get("Content-Type"), "video/mp4");
   assert.equal(await head.text(), "");
+});
+
+test("a page without its own picture gets the default, but not for long", async () => {
+  const own = await get("/media/og-img/00f10744.jpeg", BROWSER);
+  assert.equal(await own.text(), "own picture");
+  assert.match(own.headers.get("Cache-Control"), /immutable/);
+  for (const headers of [BROWSER, { Down: "1" }]) {
+    const other = await get("/media/og-img/12345678.jpeg", headers);
+    assert.equal(other.status, 200);
+    assert.equal(other.headers.get("Content-Type"), "image/jpeg");
+    assert.equal(other.headers.get("Cache-Control"), "no-store");
+    assert.equal(await other.text(), "default picture");
+  }
 });
 
 test("a missing file isn't remembered as missing", async () => {

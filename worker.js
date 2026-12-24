@@ -6,8 +6,9 @@
 // - /media/*: Accept-header negotiation, ported from the Caddyfile — avif to
 //   browsers that take it, webp next, the original otherwise, immutable
 //   caching on all three. Files come from the R2 bucket, or from the site's
-//   own copy when they aren't there. og-img never has variants and is kept off
-//   this handler by run_worker_first, so it serves straight from assets.
+//   own copy when they aren't there.
+// - /media/og-img/*: the pictures that go with links to pages. A page without
+//   one gets a default, because its address is in the page either way.
 
 const MEDIA_CACHE = "public, max-age=2592000, immutable";
 
@@ -138,7 +139,14 @@ export default {
     }
 
     if (url.pathname.startsWith("/media/")) {
-      return withMediaCache(await serveMedia(request, env));
+      const response = await serveMedia(request, env);
+      if (!response.ok && url.pathname.startsWith("/media/og-img/")) {
+        const usual = await env.ASSETS.fetch(new Request(`${url.origin}/assets/img/social.jpeg`));
+        // The page's own may still come.
+        const headers = { "Content-Type": "image/jpeg", "Cache-Control": "no-store" };
+        if (usual.ok) return new Response(usual.body, { headers });
+      }
+      return withMediaCache(response);
     }
 
     return env.ASSETS.fetch(request);
