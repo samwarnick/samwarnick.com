@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -20,6 +21,8 @@ import MarkdownItAttrs from "markdown-it-attrs";
 import { html5Media } from "markdown-it-html5-media";
 import Shiki from "@shikijs/markdown-it";
 import { transformerNotationFocus } from "@shikijs/transformers";
+
+const metadata = JSON.parse(readFileSync("src/_data/metadata.json", "utf8"));
 
 // The Worker asset layer caps a single file at 25 MiB. Anything over stays in
 // the working copy but must not ride the upload — `.assetsignore` (gitignore
@@ -201,7 +204,7 @@ export default async function (eleventyConfig) {
         (link, file) =>
           mediaFolders.some((folder) => existsSync(join(folder, file)))
             ? link
-            : `https://samwarnick.com${link}`,
+            : metadata.url + link,
       );
     });
   }
@@ -250,6 +253,9 @@ export default async function (eleventyConfig) {
       });
     }
     execSync(`npx pagefind --site _site`, { encoding: "utf-8" });
+    // Perfect CMS waits for this one to be on the site.
+    const commit = execSync("git rev-parse HEAD", { encoding: "utf-8" }).trim();
+    writeFileSync(join("_site", "version.txt"), commit);
     writeAssetsIgnore("_site");
   });
 

@@ -1,0 +1,18 @@
+{
+  // Cloudflare builds the site and deploys this on every push to main.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "samwarnick-com",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "samwarnick.com", "custom_domain": true }],
+  "assets": {
+    "directory": "_site",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/media/*", "/random"],
+  },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "samwarnick-media" }],
+  "observability": { "enabled": true },
+}

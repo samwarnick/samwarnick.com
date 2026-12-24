@@ -8,6 +8,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
+const metadata = JSON.parse(await readFile(join(root, "src/_data/metadata.json"), "utf8"));
 const FONT = join(root, "src/assets/fonts/LeagueSpartan-ExtraBold.ttf");
 const MEDIA = ["src/media", "src/content/blog/_drafts/media", "media"];
 const DEFAULT_BACKGROUNDS = 14;
@@ -140,7 +141,7 @@ async function readMedia(path) {
     if (file) return file;
   }
   // Published media is in R2, and the site has it.
-  const response = await fetch(`https://samwarnick.com/media/${path}`);
+  const response = await fetch(`${metadata.url}/media/${path}`);
   if (!response.ok) throw new Error(`There is no /media/${path}`);
   return Buffer.from(await response.arrayBuffer());
 }
