@@ -3,6 +3,7 @@ import lightningCSS from "@11tyrocks/eleventy-plugin-lightningcss";
 import { execSync } from "child_process";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   rmSync,
@@ -183,10 +184,25 @@ export default async function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/media/og-img-bg");
   eleventyConfig.addPassthroughCopy("src/media/backgrounds");
 
-  // Copy media to preview drafts correctly
   if (process.env.ELEVENTY_RUN_MODE !== "build") {
+    // Git ignores drafts, but they are worth seeing here.
+    eleventyConfig.setUseGitIgnore(false);
+    // Copy media to preview drafts correctly
     eleventyConfig.addPassthroughCopy({
       "src/content/blog/_drafts/media": "media",
+    });
+    // Published media is in R2, where the site's Worker finds it. There is no Worker here, so
+    // what isn't on this computer comes from the site.
+    const mediaFolders = ["media", "src/media", "src/content/blog/_drafts/media"];
+    eleventyConfig.addTransform("media", function (content) {
+      if (!String(this.page.outputPath).endsWith(".html")) return content;
+      return content.replace(
+        /(?<=\s(?:src|srcset|href|poster)=")\/media\/([^"#?]+)/g,
+        (link, file) =>
+          mediaFolders.some((folder) => existsSync(join(folder, file)))
+            ? link
+            : `https://samwarnick.com${link}`,
+      );
     });
   }
 
