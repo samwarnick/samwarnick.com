@@ -20,6 +20,7 @@ import MarkdownItGitHubAlerts from "markdown-it-github-alerts";
 import MarkdownItAttrs from "markdown-it-attrs";
 import { html5Media } from "markdown-it-html5-media";
 import Shiki from "@shikijs/markdown-it";
+import { captions } from "./captions.js";
 import { transformerNotationFocus } from "@shikijs/transformers";
 
 const metadata = JSON.parse(readFileSync("src/_data/metadata.json", "utf8"));
@@ -93,7 +94,8 @@ export default async function (eleventyConfig) {
     .use(MarkdownItGitHubAlerts)
     .use(MarkdownItFootnote)
     .use(html5Media)
-    .use(MarkdownItAttrs);
+    .use(MarkdownItAttrs)
+    .use(captions);
 
   markdownLib.renderer.rules.footnote_anchor = (
     tokens,

@@ -23,8 +23,21 @@
   }
 
   p:has(> img),
+  figure:has(> img),
   p:has(> lite-youtube) {
     grid-column: bump;
+  }
+
+  figure {
+    margin-block: var(--spacing-more);
+  }
+
+  figcaption {
+    margin-top: var(--spacing);
+    color: var(--secondary-text);
+    font-size: 0.8em;
+    text-align: center;
+    text-wrap: balance;
   }
 
   pre {
