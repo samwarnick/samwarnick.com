@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
+
 import { Octokit } from "@octokit/core";
 import { AssetCache } from "@11ty/eleventy-fetch";
-import metadata from "./metadata.json" with { type: "json" };
 
 export default async function () {
   let asset = new AssetCache("github_issues");
@@ -34,7 +35,8 @@ export default async function () {
 /** `issues.njk` puts it on the site. */
 async function lastBuilt() {
   try {
-    const response = await fetch(`${metadata.url}/issues.json`, { signal: AbortSignal.timeout(5000) });
+    const { url } = JSON.parse(readFileSync("src/_data/metadata.json", "utf8"));
+    const response = await fetch(`${url}/issues.json`, { signal: AbortSignal.timeout(5000) });
     return response.ok ? await response.json() : [];
   } catch {
     return [];
