@@ -1,0 +1,26 @@
+---
+layout: layouts/page
+---
+
+<div class="colored-card">
+	{% if status and status != "active" %}
+	<p><small>{{ status | capitalize }}</small></p>
+	{% endif %}
+	{{content | safe}}
+</div>
+{% set tagged = collections[postsTagged] if postsTagged else [] %}
+{% if tagged | length %}
+<div class="colored-card">
+	<h2>Posts</h2>
+	{% set postslist = (tagged | reverse).slice(0, 5) | reverse %}
+	{% include "components/postlist.njk" %}
+	{% if tagged.length > 5 %}
+	<div class="links">
+		<a href="/tags/{{ postsTagged | slugify }}/" class="icon-link"
+		><span>All {{ tagged.length }} Posts</span>
+			<span class="icon">{% include "icons/chevron-right.njk" %}</span></a
+		>
+	</div>
+	{% endif %}
+</div>
+{% endif %}

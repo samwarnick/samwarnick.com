@@ -21,8 +21,15 @@ import MarkdownItAttrs from "markdown-it-attrs";
 import { html5Media } from "markdown-it-html5-media";
 import Shiki from "@shikijs/markdown-it";
 import { captions } from "./captions.js";
+import { wholeMarks } from "./code-marks.js";
 import { feedUrl, oldUrls, redirectsOf } from "./redirects.js";
-import { transformerNotationFocus } from "@shikijs/transformers";
+import {
+  transformerNotationDiff,
+  transformerNotationErrorLevel,
+  transformerNotationFocus,
+  transformerNotationHighlight,
+  transformerNotationWordHighlight,
+} from "@shikijs/transformers";
 
 const metadata = JSON.parse(readFileSync("src/_data/metadata.json", "utf8"));
 
@@ -47,9 +54,7 @@ function writeAssetsIgnore(siteDir) {
   walk(siteDir);
 
   for (const file of overCap) {
-    console.warn(
-      `over the 25 MiB asset cap, excluded from upload: /${file}`,
-    );
+    console.warn(`over the 25 MiB asset cap, excluded from upload: /${file}`);
   }
   writeFileSync(
     join(siteDir, ".assetsignore"),
@@ -89,7 +94,15 @@ export default async function (eleventyConfig) {
     .use(
       await Shiki({
         theme: "rose-pine-moon",
-        transformers: [transformerNotationFocus()],
+        // Comments such as `// [!code ++]`, which Perfect CMS can write.
+        transformers: [
+          wholeMarks,
+          transformerNotationFocus(),
+          transformerNotationHighlight(),
+          transformerNotationDiff(),
+          transformerNotationErrorLevel(),
+          transformerNotationWordHighlight(),
+        ],
       }),
     )
     .use(MarkdownItGitHubAlerts)
@@ -216,7 +229,14 @@ export default async function (eleventyConfig) {
     return collectionApi.getFilteredByGlob("src/content/blog/**/*.md");
   });
   eleventyConfig.addCollection("currentProjects", function (collectionApi) {
-    return collectionApi.getFilteredByGlob("src/content/projects/**/*.md");
+    // As they are dragged in Perfect CMS. A new one goes first until it has a place.
+    return collectionApi
+      .getFilteredByGlob("src/content/projects/**/*.md")
+      .sort(
+        (a, b) =>
+          (a.data.order ?? 0) - (b.data.order ?? 0) ||
+          a.data.title.localeCompare(b.data.title),
+      );
   });
   eleventyConfig.addCollection("postsByYear", function (collectionApi) {
     const posts = collectionApi.getFilteredByGlob("src/content/blog/**/*.md");

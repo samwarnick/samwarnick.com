@@ -10,3 +10,59 @@
   opacity: 1;
   filter: blur(0);
 }
+
+/* Marked lines go from edge to edge. The colors are Rosé Pine Moon's. */
+.shiki:is(.has-highlighted, .has-diff),
+.shiki:has(.highlighted) {
+  code {
+    display: block;
+    width: fit-content;
+    min-width: 100%;
+  }
+
+  .line {
+    display: inline-block;
+    width: 100%;
+  }
+}
+
+.shiki .line:is(.highlighted, .diff) {
+  --_mark: #c4a7e7;
+  position: relative;
+  background: color-mix(in srgb, var(--_mark) 16%, transparent);
+  box-shadow:
+    calc(var(--spacing) * -2) 0 0
+      color-mix(in srgb, var(--_mark) 16%, transparent),
+    calc(var(--spacing) * 2) 0 0
+      color-mix(in srgb, var(--_mark) 16%, transparent);
+}
+
+.shiki .line:is(.diff.add) {
+  --_mark: #9ccfd8;
+}
+
+.shiki .line:is(.diff.remove, .highlighted.error) {
+  --_mark: #eb6f92;
+}
+
+.shiki .line.highlighted.warning {
+  --_mark: #f6c177;
+}
+
+.shiki .line.diff::before {
+  content: "+";
+  position: absolute;
+  left: -1.1ch;
+  color: var(--_mark);
+}
+
+.shiki .line.diff.remove::before {
+  content: "-";
+}
+
+.shiki .highlighted-word {
+  padding: 0.1em 0.2em;
+  margin: -0.1em -0.2em;
+  border-radius: 0.25em;
+  background: color-mix(in srgb, #c4a7e7 28%, transparent);
+}

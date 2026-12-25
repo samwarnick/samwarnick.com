@@ -70,7 +70,7 @@ hideHeaderLinks: true
 		<h2>Projects</h2>
 		<ul>
 			{%- for project in collections.currentProjects -%}
-			<li><a href="{{project.url}}">{{project.data.title}}</a></li>
+			<li><a href="{{project.url}}">{{project.data.title}}</a>{% if project.data.status and project.data.status != "active" %} <small>· {{ project.data.status | capitalize }}</small>{% endif %}</li>
 			{%- endfor -%}
 		</ul>
 	</div>
