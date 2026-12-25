@@ -235,7 +235,7 @@ export default async function (eleventyConfig) {
       .sort(
         (a, b) =>
           (a.data.order ?? 0) - (b.data.order ?? 0) ||
-          a.data.title.localeCompare(b.data.title),
+          String(a.data.title).localeCompare(String(b.data.title)),
       );
   });
   eleventyConfig.addCollection("postsByYear", function (collectionApi) {
