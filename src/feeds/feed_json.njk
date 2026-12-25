@@ -16,7 +16,7 @@ permalink: feed.json
     {%- for post in collections.posts | reverse %}
     {%- set absolutePostUrl = post.url | absoluteUrl(metadata.url) %}
     {
-      "id": "{{ absolutePostUrl }}",
+      "id": "{{ post | feedUrl | absoluteUrl(metadata.url) }}",
       "url": "{{ absolutePostUrl }}",
       "title": "{{ post.data.title }}",
       "content_html": {% if post.templateContent %}{{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) | replaceWebComponents | dump | safe }}{% else %}""{% endif %},

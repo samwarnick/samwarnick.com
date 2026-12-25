@@ -20,7 +20,7 @@ permalink: atom.xml
 			<title>{{ post.data.title }}</title>
 			<link href="{{ absolutePostUrl }}" />
 			<updated>{{ post.date | dateToRfc3339 }}</updated>
-			<id>{{ absolutePostUrl }}</id>
+			<id>{{ post | feedUrl | absoluteUrl(metadata.url) }}</id>
 			<content xml:lang="{{ metadata.language }}" type="html">{{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) | replaceWebComponents }}</content>
 		</entry>
 	{%- endfor %}

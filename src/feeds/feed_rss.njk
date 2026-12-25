@@ -17,7 +17,7 @@ permalink: rss.xml
 	      <description>{{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) | replaceWebComponents }}</description>
 	      <pubDate>{{ post.date | dateToRfc822WithCorrectTz }}</pubDate>
 	      <dc:creator>{{ metadata.author.name }}</dc:creator>
-	      <guid>{{ post.data.oldUrl or absolutePostUrl }}</guid>
+	      <guid>{{ (post.data | oldUrls)[0] or absolutePostUrl }}</guid>
 	    </item>
     {%- endfor %}
   </channel>

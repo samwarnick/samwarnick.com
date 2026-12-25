@@ -21,6 +21,7 @@ import MarkdownItAttrs from "markdown-it-attrs";
 import { html5Media } from "markdown-it-html5-media";
 import Shiki from "@shikijs/markdown-it";
 import { captions } from "./captions.js";
+import { feedUrl, oldUrls, redirectsOf } from "./redirects.js";
 import { transformerNotationFocus } from "@shikijs/transformers";
 
 const metadata = JSON.parse(readFileSync("src/_data/metadata.json", "utf8"));
@@ -169,9 +170,9 @@ export default async function (eleventyConfig) {
     }
     return Array.from(tagSet);
   });
-  eleventyConfig.addFilter("removeSite", function (url) {
-    return url.replace("https://samwarnick.com", "");
-  });
+  eleventyConfig.addFilter("redirects", redirectsOf);
+  eleventyConfig.addFilter("oldUrls", oldUrls);
+  eleventyConfig.addFilter("feedUrl", feedUrl);
   eleventyConfig.addFilter("toGitHub", function (inputPath) {
     return `https://github.com/samwarnick/samwarnick.com/blob/main${inputPath.substring(1)}`;
   });
