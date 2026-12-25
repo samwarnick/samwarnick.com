@@ -1,10 +1,8 @@
 // Something that moved has its old address in `oldUrl`, or a list of them, oldest first.
 
-const SITE = "https://samwarnick.com";
-
 export const oldUrls = ({ oldUrl }) => [oldUrl ?? []].flat();
 
-const pathOf = (url) => url.replace(SITE, "");
+const pathOf = (url) => url.replace(/^https?:\/\/[^/]+/, "");
 const withoutSlash = (path) => path.replace(/(?<=.)\/$/, "");
 
 /** From where to where, for everything that moved. */
