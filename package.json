@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "eleventy --serve --incremental",
-    "pokemon": "node --env-file .env cli/fetchPokemon.js",
+    "pokemon": "node cli/pokemon.js",
     "bookshelf": "node cli/bookshelf.js",
     "build": "eleventy"
   },

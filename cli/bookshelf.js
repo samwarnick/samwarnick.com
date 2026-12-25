@@ -1,64 +1,77 @@
-import { parseCSV } from "./parseCsv.js";
-import { writeFile } from "fs/promises";
+import {
+  counted,
+  importing,
+  readData,
+  readRows,
+  writeData,
+} from "./importing.js";
 
-const csvData = await parseCSV("./cli/bookshelf.csv", "utf8", {
-  columns: true,
-  skip_empty_lines: true,
-  trim: true,
-  delimiter: ",",
-  bom: true,
+const COLUMNS = [
+  "Reading List ID",
+  "ISBN-13",
+  "Google Books ID",
+  "Title",
+  "Authors",
+  "Started Reading",
+  "Finished Reading",
+  "Did Not Finish",
+];
+
+const toBook = (row) => ({
+  id: row["Reading List ID"],
+  isbn: row["ISBN-13"],
+  googleId: row["Google Books ID"],
+  title: row["Title"],
+  author: row["Authors"]
+    .split(";")
+    .map((author) => author.split(",").reverse().join(" ").trim())
+    .join("; "),
+  startedReading: row["Started Reading"],
+  finishedReading: row["Finished Reading"],
+  didNotFinish: row["Did Not Finish"],
 });
 
-const books = csvData
-  .map((book) => ({
-    id: book["Reading List ID"],
-    isbn: book["ISBN-13"],
-    googleId: book["Google Books ID"],
-    title: book["Title"],
-    author: book["Authors"]
-      .split(";")
-      .map((author) => {
-        return author.split(",").reverse().join(" ").trim();
-      })
-      .join("; "),
-    startedReading: book["Started Reading"],
-    finishedReading: book["Finished Reading"],
-    didNotFinish: book["Did Not Finish"],
-  }))
-  .sort((a, b) => new Date(b.finishedReading) - new Date(a.finishedReading));
+const yearOf = (book) => new Date(book.finishedReading).getFullYear();
 
-const readBooks = books.filter(
-  ({ finishedReading, didNotFinish }) => !!finishedReading && !didNotFinish,
-);
-const years = readBooks.map(({ finishedReading }) =>
-  new Date(finishedReading).getFullYear(),
-);
-const uniqueYears = [...new Set(years)];
+await importing(async (file) => {
+  const rows = await readRows(file, {
+    source: "Reading List",
+    columns: COLUMNS,
+  });
+  const books = rows
+    .map(toBook)
+    .sort((a, b) => new Date(b.finishedReading) - new Date(a.finishedReading));
 
-const booksByYear = uniqueYears.reduce((acc, year) => {
-  const filteredBooks = readBooks.filter(
-    ({ finishedReading }) => new Date(finishedReading).getFullYear() === year,
+  const finished = books.filter(
+    (book) => book.finishedReading && !book.didNotFinish,
+  );
+  const read = [...new Set(finished.map(yearOf))].map((year) => ({
+    year,
+    books: finished.filter((book) => yearOf(book) === year),
+  }));
+  const inProgress = books.filter(
+    (book) => book.startedReading && !book.finishedReading,
   );
 
-  return [...acc, { year, books: filteredBooks }];
-}, []);
+  const before = (await readData("bookshelf/read", [])).flatMap(
+    ({ books }) => books,
+  );
+  const startedBefore = await readData("bookshelf/inProgress", []);
+  const without = (books, others) => {
+    const ids = new Set(others.map(({ id }) => id));
+    return books.filter(({ id }) => !ids.has(id)).length;
+  };
+  await writeData("bookshelf", { read, inProgress });
 
-const inProgressBooks = books.filter(
-  ({ startedReading, finishedReading }) => !!startedReading && !finishedReading,
-);
-
-await writeFile(
-  `src/_data/bookshelf/read.json`,
-  JSON.stringify(booksByYear, null, 2),
-  "utf8",
-);
-await writeFile(
-  `src/_data/bookshelf/inProgress.json`,
-  JSON.stringify(inProgressBooks, null, 2),
-  "utf8",
-);
-await writeFile(
-  `src/_data/bookshelf/lastUpdated.json`,
-  JSON.stringify({ date: Date.now() }, null, 2),
-  "utf8",
-);
+  const news = [
+    [counted(without(finished, before), "book"), "finished"],
+    [counted(without(inProgress, startedBefore), "book"), "started"],
+    [counted(without(before, finished), "book"), "gone"],
+  ];
+  return (
+    news
+      .filter(([count]) => count)
+      .map((words) => words.join(" "))
+      .join(", ") || "No new books"
+  );
+});
