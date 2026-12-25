@@ -6,6 +6,8 @@ _site
 .cache
 .cms
 src/content/blog/_drafts
+src/content/projects/_drafts
+src/pages/_drafts
 
 # Local Netlify folder
 .netlify
